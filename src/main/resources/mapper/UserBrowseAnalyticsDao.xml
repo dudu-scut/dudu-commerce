@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.dao.UserBrowseAnalyticsDao">
+
+    <resultMap type="com.entity.UserBrowseAnalyticsEntity" id="userBrowseAnalyticsMap">
+        <result property="userId" column="user_id"/>
+        <result property="goodsId" column="goods_id"/>
+        <result property="goodsCategory" column="goods_category"/>
+        <result property="stayDuration" column="stay_duration"/>
+        <result property="browseTime" column="browse_time"/>
+    </resultMap>
+
+    <select id="selectGroupByCategory" resultType="java.util.Map">
+        SELECT goods_category AS category, COUNT(*) AS view_count, AVG(stay_duration) AS avg_stay
+        FROM user_browse_analytics
+        GROUP BY goods_category
+    </select>
+
+</mapper>

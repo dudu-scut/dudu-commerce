@@ -1,0 +1,50 @@
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.log
+*.pid
+*.lock
+dependency-reduced-pom.xml
+
+# IDE - IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+
+# IDE - Eclipse
+.settings/
+.project
+.classpath
+*.prefs
+
+# IDE - VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Node.js / Vue frontend (admin)
+node_modules/
+src/main/resources/admin/admin/dist/
+src/main/resources/admin/css/
+src/main/resources/admin/js/
+src/main/resources/admin/fonts/
+src/main/resources/admin/img/
+src/main/resources/admin/favicon.ico
+src/main/resources/admin/index.html
+
+# Database files (use the sql dump instead)
+*.db
+*.sqlite
+
+# Environment / secrets
+.env
+.env.local
+application-local.yml
+
+# Maven wrapper
+.mvn/

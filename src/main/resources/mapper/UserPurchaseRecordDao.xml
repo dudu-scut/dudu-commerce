@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.dao.UserPurchaseRecordDao">
+
+    <resultMap type="com.entity.UserPurchaseRecordEntity" id="userPurchaseRecordMap">
+        <result property="userId" column="user_id"/>
+        <result property="goodsId" column="goods_id"/>
+        <result property="goodsCategory" column="goods_category"/>
+        <result property="goodsName" column="goods_name"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="quantity" column="quantity"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="orderId" column="order_id"/>
+        <result property="purchaseTime" column="purchase_time"/>
+    </resultMap>
+
+    <select id="selectGroupByCategory" resultType="java.util.Map">
+        SELECT goods_category AS category, COUNT(*) AS count, SUM(total_amount) AS revenue
+        FROM user_purchase_record
+        GROUP BY goods_category
+    </select>
+
+</mapper>

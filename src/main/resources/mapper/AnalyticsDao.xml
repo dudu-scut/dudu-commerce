@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.dao.AnalyticsDao">
+
+    <!-- 按日销售趋势 -->
+    <select id="selectDailySales" resultType="java.util.Map">
+        SELECT DATE(purchase_time) AS period_label,
+               SUM(total_amount) AS total_sales,
+               COUNT(*) AS order_count
+        FROM user_purchase_record
+        WHERE 1=1
+        <if test="startDate != null and startDate != ''">
+            AND purchase_time &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND purchase_time &lt;= #{endDate}
+        </if>
+        GROUP BY DATE(purchase_time)
+        ORDER BY period_label
+    </select>
+
+    <!-- 按周销售趋势 -->
+    <select id="selectWeeklySales" resultType="java.util.Map">
+        SELECT YEAR(purchase_time) AS year,
+               WEEK(purchase_time) AS period_label,
+               SUM(total_amount) AS total_sales,
+               COUNT(*) AS order_count
+        FROM user_purchase_record
+        WHERE 1=1
+        <if test="startDate != null and startDate != ''">
+            AND purchase_time &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND purchase_time &lt;= #{endDate}
+        </if>
+        GROUP BY YEAR(purchase_time), WEEK(purchase_time)
+        ORDER BY year, period_label
+    </select>
+
+    <!-- 按月销售趋势 -->
+    <select id="selectMonthlySales" resultType="java.util.Map">
+        SELECT YEAR(purchase_time) AS year,
+               MONTH(purchase_time) AS period_label,
+               SUM(total_amount) AS total_sales,
+               COUNT(*) AS order_count
+        FROM user_purchase_record
+        WHERE 1=1
+        <if test="startDate != null and startDate != ''">
+            AND purchase_time &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND purchase_time &lt;= #{endDate}
+        </if>
+        GROUP BY YEAR(purchase_time), MONTH(purchase_time)
+        ORDER BY year, period_label
+    </select>
+
+    <!-- 按日销售计数（用于预测） -->
+    <select id="selectDailySalesCount" resultType="java.util.Map">
+        SELECT DATE(purchase_time) AS d, SUM(total_amount) AS sales
+        FROM user_purchase_record
+        GROUP BY DATE(purchase_time)
+        ORDER BY d
+    </select>
+
+    <!-- 今日销售统计 -->
+    <select id="selectTodayStats" resultType="java.util.Map">
+        SELECT COALESCE(SUM(total_amount), 0) AS today_sales,
+               COUNT(*) AS today_orders
+        FROM user_purchase_record
+        WHERE DATE(purchase_time) = CURDATE()
+    </select>
+
+    <!-- 历史日均统计 -->
+    <select id="selectAvgDailyStats" resultType="java.util.Map">
+        SELECT COALESCE(AVG(daily_total), 0) AS avg_daily_sales,
+               COALESCE(AVG(daily_count), 0) AS avg_daily_orders
+        FROM (
+            SELECT DATE(purchase_time) AS d,
+                   SUM(total_amount) AS daily_total,
+                   COUNT(*) AS daily_count
+            FROM user_purchase_record
+            GROUP BY d
+        ) AS t
+    </select>
+
+    <!-- 销售排行榜 -->
+    <select id="selectSalesRanking" resultType="java.util.Map">
+        SELECT p.goods_id, p.goods_name, p.goods_category,
+               SUM(p.quantity) AS total_quantity,
+               SUM(p.total_amount) AS total_revenue,
+               COUNT(*) AS purchase_count
+        FROM user_purchase_record p
+        WHERE 1=1
+        <if test="period == 'day'">
+            AND DATE(p.purchase_time) = CURDATE()
+        </if>
+        <if test="period == 'week'">
+            AND YEARWEEK(p.purchase_time) = YEARWEEK(CURDATE())
+        </if>
+        <if test="period == 'month'">
+            AND YEAR(p.purchase_time) = YEAR(CURDATE())
+            AND MONTH(p.purchase_time) = MONTH(CURDATE())
+        </if>
+        GROUP BY p.goods_id, p.goods_name, p.goods_category
+        ORDER BY total_quantity DESC
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 浏览过指定商品的用户ID -->
+    <select id="selectBrowsedUserIds" resultType="java.util.Map">
+        SELECT DISTINCT user_id FROM user_browse_analytics
+        WHERE goods_id = #{goodsId}
+    </select>
+
+    <!-- 按用户ID列表查询购买记录（用于推荐） -->
+    <select id="selectPurchaseByUserIds" resultType="java.util.Map">
+        SELECT user_id, goods_id, goods_name, goods_category, COUNT(*) AS purchase_count
+        FROM user_purchase_record
+        WHERE user_id IN
+        <foreach item="userId" collection="list" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+        GROUP BY user_id, goods_id, goods_name, goods_category
+    </select>
+
+    <!-- 用户-类别偏好矩阵 -->
+    <select id="selectUserCategoryMatrix" resultType="java.util.Map">
+        SELECT user_id, goods_category, COUNT(*) AS pref_score
+        FROM user_purchase_record
+        GROUP BY user_id, goods_category
+    </select>
+
+    <!-- 按类别统计 -->
+    <select id="selectCategoryStats" resultType="java.util.Map">
+        SELECT goods_category, COUNT(*) AS cnt, SUM(total_amount) AS revenue
+        FROM user_purchase_record
+        GROUP BY goods_category
+    </select>
+
+    <!-- 用户总消费 -->
+    <select id="selectUserSpend" resultType="java.util.Map">
+        SELECT user_id, SUM(total_amount) AS total_spend
+        FROM user_purchase_record
+        GROUP BY user_id
+    </select>
+
+</mapper>
